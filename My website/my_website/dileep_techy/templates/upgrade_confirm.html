@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upgrade</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background: #fff;
+            padding: 30px 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        p {
+            color: #555;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        button {
+            background: #007BFF;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.3s;
+        }
+        button:hover { background: #0056b3; }
+        a {
+            text-decoration: none;
+            color: #007BFF;
+            font-weight: bold;
+            margin-top: 15px;
+            display: inline-block;
+        }
+        a:hover { color: #0056b3; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Upgrade to Premium</h2>
+        <p>Get full access to unlimited video processing, custom backgrounds, and more.</p>
+        
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit">Upgrade Now</button>
+        </form>
+
+        <a href="{% url 'home' %}">⬅ Back to Home</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+    
+
+    .container {
+        position: relative;
+        width: 1200px;
+        height: 1100px;
+        margin-left: -60px;
+    }
+
+    .welcome-message {
+        position: fixed;
+        top: 120px; /* Adjust as needed */
+        right: 350px; /* Adjust as needed */
+        font-size: 24px;
+        font-weight: bold;
+        color: #333; /* Default color */
+        z-index: 10; /* Ensure the text is on top of other elements */
+        animation: flashColors 2s infinite; /* Apply the animation */
+    }
+
+    @keyframes flashColors {
+        0% { color: #FF0000; }  /* Red */
+        25% { color: #00FF00; } /* Green */
+        50% { color: #0000FF; } /* Blue */
+        75% { color: #FFFF00; } /* Yellow */
+        100% { color: #FF00FF; } /* Magenta */
+    }
+    .academy-name {
+        position: fixed;
+        top: 171px; /* Adjust as needed */
+        right: 230px; /* Adjust as needed */
+        font-size: 60px;
+        font-weight: bold;
+        color: #e2f105; /* Choose a color that contrasts well with your background */
+        text-shadow: 
+            -1px -1px 0 #000,  
+             1px -1px 0 #000,
+            -1px  1px 0 #000,
+             1px  1px 0 #000;
+        z-index: 10; /* Ensure the text is on top of other elements */
+    }
+    .sub-message {
+        position: fixed;
+        top: 250px; /* Adjust as needed to place below the academy name */
+        right: 300px; /* Align with the academy name */
+        font-size: 20px;
+        font-weight: normal;
+        color: #fffdfd; /* Default color */
+        z-index: 10; /* Ensure the text is on top of other elements */
+        text-shadow: 
+            -1px -1px 0 #000,  
+             2px -1px 0 #000,
+            -1px  1px 0 #000,
+             1px  1px 0 #000;
+    }
+    .brigtness-video {
+   
+ position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;     /* full viewport width */
+    height: 100vh;    /* full viewport height */
+    object-fit: cover; /* crop & scale to cover screen */
+    z-index: -1;       /* stay behind everything */
+    filter: brightness(50%); /* dim video */
+    pointer-events: none; /* ✅ don’t block clicks */
+}
+.accounts-button {
+    position: fixed; /* or absolute based on your layout */
+    margin-left: -130px;
+    z-index: 10; /* Ensure it is above the video */
+}
+/* Ribbon Box container */
+.ribbon-box {
+    position: relative;
+    background: #f0f8ff;
+    padding: 10px;
+    border: 2px solid #007bff;
+    border-radius: 10px;
+    width: 280px;
+    height: 100px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: bold;
+    color: #333;
+    margin: 200px 0 0 160px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    /* 🔥 blinking animation */
+    animation: blinkBox 1.2s infinite;
+}
+
+/* Ribbon */
+.ribbon {
+    position: absolute;
+    top: 10px;
+    left: -10px;
+    background: #ff3b3b;
+    color: white;
+    padding: 3px 15px;
+    font-size: 12px;
+    font-weight: bold;
+    transform: rotate(-20deg);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+
+    /* 🔥 make ribbon blink too */
+    animation: blinkRibbon 1.2s infinite;
+}
+
+/* Blinking animation for box */
+@keyframes blinkBox {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+/* Blinking animation for ribbon */
+@keyframes blinkRibbon {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+}
+
+
+    
+</style>
+
+<div class="container">
+    <div class="welcome-message-container">
+        <div class="welcome-message">Welcome To</div>
+        <div class="academy-name">Dileep Techy</div>
+        <div class="sub-message">Come to Explore it</div>
+    </div>
+
+    <div class="ribbon-box">
+    <div class="ribbon">New</div>
+    <div class="content">
+        Change your Video Background Very Easily
+    </div>
+</div>
+    
+    <div style="position: relative; display: inline-block;">
+    <!-- Video -->
+    <video width="560" height="315" autoplay muted loop class="brigtness-video">
+        <source src="{% static 'images/tech.mp4' %}" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+
+    <!-- Timestamp (overlay, top-right corner) -->
+   
+</div>
+
+
+</div>
+
+{% endblock %}

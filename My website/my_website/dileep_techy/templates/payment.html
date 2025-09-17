@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upgrade to Premium</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            background: #fff;
+            padding: 40px 50px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        h2 { margin-bottom: 20px; color: #333; }
+        .btn-pay {
+            background-color: #6772e5;
+            color: #fff;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        .btn-pay:hover { background-color: #5469d4; }
+    </style>
+    <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+    <div class="container">
+        <h2>Upgrade to Premium</h2>
+        <p>Get full access to all features and remove limitations.</p>
+        <button id="checkout-button" class="btn-pay">Pay Now</button>
+    </div>
+
+    <script>
+        const stripe = Stripe("{{ STRIPE_PUBLIC_KEY }}");  // Provided from views.py
+
+        const checkoutButton = document.getElementById("checkout-button");
+        checkoutButton.addEventListener("click", function () {
+            fetch("{% url 'upgrade_to_premium' %}", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": "{{ csrf_token }}"
+                },
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.sessionId){
+                    return stripe.redirectToCheckout({ sessionId: data.sessionId });
+                } else {
+                    alert("Payment session could not be created.");
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("An error occurred. Please try again.");
+            });
+        });
+    </script>
+</body>
+</html>

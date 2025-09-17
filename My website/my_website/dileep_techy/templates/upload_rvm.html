@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Upload Video with Custom Background</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 50px;
+}
+.container {
+    background: #fff;
+    padding: 30px 40px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    width: 420px;
+    text-align: center;
+    margin-bottom: 30px;
+}
+h2 { margin-bottom: 20px; color: #333; }
+.note {
+    margin: 15px 0;
+    padding: 10px;
+    background: #ffeeba;
+    color: #856404;
+    border: 1px solid #ffeeba;
+    border-radius: 5px;
+    font-size: 14px;
+}
+.file-input-label, .bg-input-label {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #007BFF;
+    color: #fff;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-bottom: 15px;
+    transition: background 0.3s;
+}
+.file-input-label:hover, .bg-input-label:hover { background-color: #0056b3; }
+.file-input-label input[type="file"], .bg-input-label input[type="file"] { display:none; }
+.upload-btn {
+    display: inline-block;
+    padding: 10px 25px;
+    background-color: #28a745;
+    color: #fff;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+#progress-container {
+    width: 100%;
+    background: #eee;
+    border-radius: 5px;
+    height: 30px;
+    margin-top: 10px;
+    display: none;
+    overflow: hidden;
+}
+#progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #4CAF50;
+    color: #fff;
+    line-height: 30px;
+    text-align: center;
+    font-weight: bold;
+}
+.preview-container {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+}
+.preview-container video, 
+.preview-container img {
+    max-width: 150px;
+    max-height: 120px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+.or-text { margin: 15px 0; font-weight: bold; color: #555; }
+
+/* ❌ Error message */
+#error-box {
+    background:#f8d7da;
+    color:#721c24;
+    border:1px solid #f5c6cb;
+    padding:10px;
+    border-radius:5px;
+    margin-bottom:15px;
+}
+
+/* 🏠 Back to Home button */
+.home-btn {
+    display:inline-block;
+    margin-top:20px;
+    padding:10px 20px;
+    background:#6c757d;
+    color:white;
+    text-decoration:none;
+    border-radius:5px;
+    transition:background 0.3s;
+}
+.home-btn:hover { background:#5a6268; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Upload a Video for Transparent Background</h2>
+
+    <!-- Free vs Premium notice -->
+    {% if not request.user.is_authenticated or not is_premium %}
+        <div class="note">
+            ⚠️ You are on <strong>Free Plan</strong>.  
+            Only first <b>10 seconds</b> of your video will be processed as demo.  
+            <br><br>
+            👉 <a href="{% url 'upgrade_to_premium' %}">Upgrade to Premium</a> for full video & format downloads.
+        </div>
+    {% else %}
+        <div class="note" style="background:#d4edda;color:#155724;border-color:#c3e6cb;">
+            ✅ You are on <strong>Premium Plan</strong>.  
+            Full video will be processed with extra features.
+        </div>
+    {% endif %}
+
+    <!-- ❌ Error message (auto-hide) -->
+    {% if error %}
+        <div id="error-box">{{ error }}</div>
+    {% endif %}
+
+    <form id="upload-form" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <!-- Video Upload -->
+        <label class="file-input-label">
+            Choose Video
+            <input type="file" name="video" accept="video/*" required>
+        </label>
+
+        <button type="submit" class="upload-btn">Upload & Process</button>
+
+        <!-- OR Separator -->
+        <p class="or-text">OR if you want Custom Background</p>
+
+        <!-- Custom Background Image -->
+        <h2>Custom Background</h2>
+        <label class="bg-input-label">
+            Choose Image
+            <input type="file" name="bg_image" accept="image/*">
+        </label>
+    </form>
+    <a href="{% url 'home' %}" class="home-btn">⬅ Back to Home</a>
+
+    <div id="progress-container">
+        <div id="progress-bar">0%</</div>
+    </div>
+
+    <!-- Preview -->
+    <div class="preview-container">
+        <video id="preview-video" autoplay loop muted></video>
+        <img id="preview-bg" src="" alt="Background Preview">
+    </div>
+
+    <!-- 🏠 Back to Home button -->
+    
+</div>
+
+<script>
+// Elements
+const previewVideo = document.getElementById('preview-video');
+const previewBg = document.getElementById('preview-bg');
+
+// Video preview
+document.querySelector('input[name="video"]').addEventListener('change', e=>{
+    const file = e.target.files[0];
+    if(file){
+        previewVideo.src = URL.createObjectURL(file);
+        previewVideo.load();
+        previewVideo.play();
+    } else {
+        previewVideo.src = '';
+    }
+});
+
+// Background image preview
+document.querySelector('input[name="bg_image"]').addEventListener('change', e=>{
+    const file = e.target.files[0];
+    if(file){
+        previewBg.src = URL.createObjectURL(file);
+    } else {
+        previewBg.src = '';
+    }
+});
+
+// Progress bar handling
+const form = document.getElementById('upload-form');
+const container = document.getElementById('progress-container');
+const bar = document.getElementById('progress-bar');
+
+form.addEventListener('submit', function(e){
+    container.style.display='block';
+    setTimeout(()=>{
+        let interval = setInterval(()=>{
+            fetch('{% url "get_progress" %}')
+            .then(res=>res.json())
+            .then(data=>{
+                bar.style.width = data.progress + '%';
+                bar.textContent = data.progress + '%';
+                if(data.progress >= 100) clearInterval(interval);
+            });
+        }, 500);
+    }, 500);
+});
+
+// ❌ Error auto-hide after 4s
+window.addEventListener("DOMContentLoaded", () => {
+    const errorBox = document.getElementById("error-box");
+    if (errorBox) {
+        setTimeout(() => {
+            errorBox.style.transition = "opacity 1s ease";
+            errorBox.style.opacity = "0";
+            setTimeout(() => errorBox.remove(), 1000);
+        }, 4000);
+    }
+});
+</script>
+
+</body>
+</html>

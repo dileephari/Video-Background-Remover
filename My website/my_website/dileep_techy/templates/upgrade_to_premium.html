@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Upgrade to Premium</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px;
+}
+.container {
+    background: #fff;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    max-width: 600px;
+    text-align: center;
+}
+h2 { color: #333; margin-bottom: 20px; }
+.plan {
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 15px 0;
+    transition: 0.3s;
+}
+.plan:hover { border-color: #007BFF; transform: scale(1.02); }
+.plan h3 { margin-bottom: 10px; }
+.price {
+    font-size: 24px;
+    font-weight: bold;
+    color: #28a745;
+    margin: 10px 0;
+}
+.features { list-style: none; padding: 0; margin: 15px 0; }
+.features li { margin: 8px 0; font-size: 15px; color: #555; }
+button, .back-btn {
+    background: #007BFF; color: #fff; border: none;
+    padding: 12px 25px; border-radius: 6px; cursor: pointer;
+    font-size: 16px; text-decoration: none; display: inline-block;
+    margin-top: 10px;
+}
+button:hover, .back-btn:hover { background: #0056b3; }
+.note { margin-top: 20px; font-size: 14px; color: #666; }
+</style>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+
+<div class="container">
+    <h2>Upgrade to Premium</h2>
+    <p>Unlock full video processing & extra features by upgrading to Premium.</p>
+
+    <!-- Free Plan -->
+    <div class="plan">
+        <h3>Free Plan</h3>
+        <p class="price">₹0 / forever</p>
+        <ul class="features">
+            <li>✔ Upload videos</li>
+            <li>✔ Process first 10 seconds (demo)</li>
+            <li>❌ No full video</li>
+            <li>❌ No multiple formats</li>
+        </ul>
+        <button disabled>Current Plan</button>
+    </div>
+
+    <!-- Premium Plan -->
+    <div class="plan">
+        <h3>Premium Plan</h3>
+        <p class="price">₹499 / month</p>
+        <ul class="features">
+            <li>✔ Full video processing (no limits)</li>
+            <li>✔ Download in MP4, MKV, AVI, MOV, WebM</li>
+            <li>✔ Faster processing speed</li>
+            <li>✔ Priority support</li>
+        </ul>
+        <form method="POST">
+            {% csrf_token %}
+            <button type="button" id="upgrade-button">Upgrade Now</button>
+        </form>
+    </div>
+
+    <p class="note">⚠️ Demo pricing & upgrade only. Payment gateway integration needed for real upgrade.</p>
+    <a href="/" class="back-btn">⬅ Back to Home</a>
+</div>
+
+<script>
+// JS variables from Django template
+let amount = parseInt("{{ amount }}");
+let razorpay_key_id = "{{ razorpay_key_id|escapejs }}";
+let order_id = "{{ order_id|default:''|escapejs }}";
+
+document.getElementById("upgrade-button").onclick = function(e){
+    e.preventDefault();
+
+    if(!order_id){
+        alert("Order not created yet. Please try again!");
+        return;
+    }
+
+    var options = {
+        key: razorpay_key_id,
+        amount: amount,
+        currency: "INR",
+        name: "Your Website Name",
+        description: "Premium Plan",
+        order_id: order_id,
+        handler: function(response){
+            window.location.href = "/payment_success/?payment_id=" + response.razorpay_payment_id +
+                                   "&order_id=" + response.razorpay_order_id +
+                                   "&signature=" + response.razorpay_signature;
+        },
+        theme: { color: "#007BFF" }
+    };
+
+    var rzp1 = new Razorpay(options);
+    rzp1.open();
+};
+</script>
+
+</body>
+</html>

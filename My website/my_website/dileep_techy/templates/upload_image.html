@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Image Background Remover</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f8;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 40px;
+            margin-bottom: 25px;
+            color: #444;
+        }
+
+        form {
+            max-width: 700px; /* wider to fit preview */
+            margin: 0 auto 50px auto;
+            background: #fff;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 20px; /* form and preview side by side */
+        }
+
+        .form-section {
+            flex: 1;
+        }
+
+        .preview-section {
+            width: 200px; /* fixed preview width */
+        }
+
+        #preview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            display: none;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        input[type="file"],
+        input[type="color"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            background-color: #007bff;
+            color: #fff;
+            padding: 12px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #colorField,
+        #customField {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Upload an Image</h2>
+    <form method="post" enctype="multipart/form-data">
+        <div class="form-section">
+            {% csrf_token %}
+
+            <label>Choose Image:</label>
+            <input type="file" name="photo" accept="image/*" required onchange="previewImage(event)">
+
+            <label>Background Option:</label>
+            <select name="bg_option" onchange="toggleFields(this.value)">
+                <option value="transparent">Transparent</option>
+                <option value="color">Solid Color</option>
+                <option value="custom">Custom Background</option>
+            </select>
+
+            <div id="colorField" style="display:none;">
+                <label>Choose Color:</label>
+                <input type="color" name="bg_color" value="#00ff00">
+            </div>
+
+            <div id="customField" style="display:none;">
+                <label>Upload Background Image:</label>
+                <input type="file" name="bg_image" accept="image/*">
+            </div>
+
+            <button type="submit">Remove Background</button>
+        </div>
+
+        <div class="preview-section">
+            <label>Preview:</label>
+            <img id="preview" src="#" alt="Image Preview">
+        </div>
+    </form>
+
+    <script>
+        function toggleFields(value) {
+            document.getElementById("colorField").style.display = (value === "color") ? "block" : "none";
+            document.getElementById("customField").style.display = (value === "custom") ? "block" : "none";
+        }
+
+        function previewImage(event) {
+            const preview = document.getElementById('preview');
+            const file = event.target.files[0];
+            if(file) {
+                preview.src = URL.createObjectURL(file);
+                preview.style.display = 'block';
+            } else {
+                preview.src = '#';
+                preview.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

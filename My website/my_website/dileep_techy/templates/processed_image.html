@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Result</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f8;
+            color: #333;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #444;
+        }
+
+        img {
+            max-width: 40%; /* smaller size */
+            height: auto;
+            border: 2px solid #444;
+            border-radius: 8px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        }
+
+        a {
+            display: inline-block;
+            margin: 15px 10px;
+            padding: 10px 25px;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: background-color 0.3s;
+        }
+
+        /* PNG button */
+        a.download-png {
+            background-color: #28a745;
+            color: #fff;
+        }
+        a.download-png:hover {
+            background-color: #218838;
+        }
+
+        /* JPG button */
+        a.download-jpg {
+            background-color: #ff9800;
+            color: #fff;
+        }
+        a.download-jpg:hover {
+            background-color: #e68900;
+        }
+
+        /* Upload button */
+        a.upload-btn {
+            background-color: #007bff;
+            color: #fff;
+        }
+        a.upload-btn:hover {
+            background-color: #0056b3;
+        }
+
+        @media (max-width: 600px) {
+            img {
+                max-width: 80%;
+            }
+            a {
+                width: 80%;
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h2>Processed Image</h2>
+    <img src="{{ output_url }}" alt="Processed Image">
+    <br><br>
+    <!-- Download buttons -->
+    <a href="{{ output_url }}" download="result.png" class="download-png">⬇ Download PNG</a>
+    <a href="{{ output_url_jpg }}" download="result.jpg" class="download-jpg">⬇ Download JPG</a>
+    <br><br>
+    <a href="{% url 'upload_image' %}" class="upload-btn">⬅ Upload another image</a>
+</body>
+</html>
